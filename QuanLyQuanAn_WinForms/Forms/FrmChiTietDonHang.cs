@@ -84,6 +84,10 @@ namespace QuanLyQuanAn_WinForms.Forms
 
         private void DinhDangBangChiTiet()
         {
+            foreach (DataGridViewColumn column in dgvChiTiet.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
             if (dgvChiTiet.Columns.Count == 0)
                 return;
 

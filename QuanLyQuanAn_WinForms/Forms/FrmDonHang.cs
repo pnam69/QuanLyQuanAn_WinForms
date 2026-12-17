@@ -7,7 +7,8 @@ namespace QuanLyQuanAn_WinForms.Forms
     public partial class FrmDonHang : Form
     {
         private int maDon = 0;
-
+        private bool _isSelectingOrder = false;
+        private bool _skipNhanVienFilterOnNextLoad = false;
         public FrmDonHang()
         {
             InitializeComponent();
@@ -24,7 +25,6 @@ namespace QuanLyQuanAn_WinForms.Forms
             Activated += async (_, _) =>
             {
                 await LoadBan();
-                await LoadDonHang();
             };
 
             dgvDonHang.CellClick += dgvDonHang_CellClick;
@@ -68,14 +68,23 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .OrderBy(x => x.HoTen)
                 .ToListAsync();
 
+            danhSach.Insert(0, new NhanVien
+            {
+                MaNV = 0,
+                HoTen = "Tất cả"
+            });
+
             cboNhanVien.DataSource = danhSach;
             cboNhanVien.DisplayMember = "HoTen";
             cboNhanVien.ValueMember = "MaNV";
+            cboNhanVien.SelectedIndex = 0;
         }
 
         private async Task LoadDonHang()
         {
             using var db = DbContextFactory.Create();
+            bool filterByNhanVien = !_skipNhanVienFilterOnNextLoad;
+            _skipNhanVienFilterOnNextLoad = false;
 
             var query = db.DonHangs
                 .AsNoTracking()
@@ -89,11 +98,18 @@ namespace QuanLyQuanAn_WinForms.Forms
                 query = query.Where(x => x.TrangThai == trangThai);
             }
 
+            int maNV = GetSelectedNhanVienId();
+            if (filterByNhanVien && maNV > 0)
+            {
+                query = query.Where(x => x.MaNV == maNV);
+            }
+
             var danhSach = await query
                 .OrderByDescending(x => x.MaDon)
                 .Select(x => new
                 {
                     x.MaDon,
+                    x.MaNV,
                     SoBan = x.Ban != null ? x.Ban.SoBan : "",
                     NhanVien = x.NhanVien != null ? x.NhanVien.HoTen : "",
                     x.NgayLap,
@@ -106,8 +122,24 @@ namespace QuanLyQuanAn_WinForms.Forms
             DinhDangBangDonHang();
         }
 
+        private int GetSelectedNhanVienId()
+        {
+            if (cboNhanVien.SelectedValue is int maNV)
+                return maNV;
+
+            if (cboNhanVien.SelectedItem is NhanVien nhanVien)
+                return nhanVien.MaNV;
+
+            return 0;
+        }
+
         private void DinhDangBangDonHang()
         {
+            foreach (DataGridViewColumn column in dgvDonHang.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
+
             if (dgvDonHang.Columns.Count == 0)
                 return;
 
@@ -150,6 +182,11 @@ namespace QuanLyQuanAn_WinForms.Forms
                 dgvDonHang.Columns["TrangThai"].FillWeight = 85;
             }
 
+            if (dgvDonHang.Columns["MaNV"] != null)
+            {
+                dgvDonHang.Columns["MaNV"].Visible = false;
+            }
+
             foreach (DataGridViewRow row in dgvDonHang.Rows)
             {
                 string trangThai = row.Cells["TrangThai"].Value?.ToString() ?? "";
@@ -165,9 +202,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             }
         }
 
-        private void dgvDonHang_CellClick(
-            object? sender,
-            DataGridViewCellEventArgs e)
+        private void dgvDonHang_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
@@ -176,32 +211,35 @@ namespace QuanLyQuanAn_WinForms.Forms
 
             maDon = Convert.ToInt32(row.Cells["MaDon"].Value);
             string soBan = row.Cells["SoBan"].Value?.ToString() ?? "";
-            string nhanVien = row.Cells["NhanVien"].Value?.ToString() ?? "";
 
-            if (cboBan.Items.Count > 0)
+            _isSelectingOrder = true;
+
+            try
             {
-                for (int i = 0; i < cboBan.Items.Count; i++)
+                if (cboBan.Items.Count > 0)
                 {
-                    var ban = (Ban)cboBan.Items[i];
-                    if (ban.SoBan == soBan)
+                    for (int i = 0; i < cboBan.Items.Count; i++)
                     {
-                        cboBan.SelectedIndex = i;
-                        break;
+                        var ban = (Ban)cboBan.Items[i];
+
+                        if (ban.SoBan == soBan)
+                        {
+                            cboBan.SelectedIndex = i;
+                            break;
+                        }
                     }
+                }
+
+                if (row.Cells["MaNV"].Value != null)
+                {
+                    _skipNhanVienFilterOnNextLoad = true;
+                    cboNhanVien.SelectedValue =
+                        Convert.ToInt32(row.Cells["MaNV"].Value);
                 }
             }
-
-            if (cboNhanVien.Items.Count > 0)
+            finally
             {
-                for (int i = 0; i < cboNhanVien.Items.Count; i++)
-                {
-                    var itemNhanVien = (NhanVien)cboNhanVien.Items[i];
-                    if (itemNhanVien.HoTen == nhanVien)
-                    {
-                        cboNhanVien.SelectedIndex = i;
-                        break;
-                    }
-                }
+                _isSelectingOrder = false;
             }
         }
 
@@ -236,7 +274,13 @@ namespace QuanLyQuanAn_WinForms.Forms
             }
 
             int maBan = Convert.ToInt32(cboBan.SelectedValue);
-            int maNV = Convert.ToInt32(cboNhanVien.SelectedValue);
+            int maNV = GetSelectedNhanVienId();
+
+            if (maNV <= 0)
+            {
+                MessageBox.Show("Vui lòng chọn nhân viên hợp lệ.");
+                return;
+            }
 
             using var db = DbContextFactory.Create();
 
@@ -330,7 +374,13 @@ namespace QuanLyQuanAn_WinForms.Forms
             }
 
             int maBan = Convert.ToInt32(cboBan.SelectedValue);
-            int maNV = Convert.ToInt32(cboNhanVien.SelectedValue);
+            int maNV = GetSelectedNhanVienId();
+
+            if (maNV <= 0)
+            {
+                MessageBox.Show("Vui lòng chọn nhân viên hợp lệ.");
+                return;
+            }
 
             if (donHang.MaBan != maBan)
             {
@@ -482,6 +532,14 @@ namespace QuanLyQuanAn_WinForms.Forms
         {
             maDon = 0;
             dgvDonHang.ClearSelection();
+        }
+
+        private async void cboNhanVien_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_isSelectingOrder)
+                return;
+
+            await LoadDonHang();
         }
     }
 }
