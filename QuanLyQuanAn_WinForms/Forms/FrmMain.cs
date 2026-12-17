@@ -9,7 +9,6 @@ namespace QuanLyQuanAn_WinForms
     public partial class FrmMain : Form
     {
         private Form? currentChildForm;
-        private Form? secondaryFloatingForm; // Chỉ giữ tối đa 1 cửa sổ phụ
 
         public FrmMain()
         {
@@ -41,52 +40,20 @@ namespace QuanLyQuanAn_WinForms
 
         private void OpenChildForm(Form childForm)
         {
-            // 1. Nếu bấm lại đúng Form đang hiển thị trong khung chính -> bỏ qua
+            // Nếu bấm lại đúng Form đang hiển thị trong khung chính -> bỏ qua
             if (currentChildForm != null && !currentChildForm.IsDisposed && currentChildForm.GetType() == childForm.GetType())
             {
                 childForm.Dispose();
                 return;
             }
 
-            // 2. Nếu có cửa sổ phụ đang mở bên ngoài -> đóng cửa sổ phụ cũ trước để không bao giờ vượt quá 2 tab
-            if (secondaryFloatingForm != null)
-            {
-                var oldSecondary = secondaryFloatingForm;
-                secondaryFloatingForm = null;
-
-                if (!oldSecondary.IsDisposed)
-                {
-                    oldSecondary.Close();
-                    oldSecondary.Dispose();
-                }
-            }
-
-            // 3. Nếu đang có Form ở khung chính -> đẩy ra làm cửa sổ phụ duy nhất
+            // Đóng Form cũ đang mở trong khung chính trước khi mở Form mới
             if (currentChildForm != null && !currentChildForm.IsDisposed)
             {
-                Form oldForm = currentChildForm;
-                pnlContent.Controls.Remove(oldForm);
-
-                oldForm.TopLevel = true;
-                oldForm.Dock = DockStyle.None;
-                oldForm.FormBorderStyle = FormBorderStyle.Sizable;
-                oldForm.MaximizeBox = true;
-                oldForm.MinimizeBox = true;
-                oldForm.StartPosition = FormStartPosition.Manual;
-                oldForm.Size = new Size(1020, 660);
-                oldForm.Location = new Point(this.Location.X + 80, this.Location.Y + 80);
-
-                oldForm.FormClosed += (_, _) =>
-                {
-                    if (secondaryFloatingForm == oldForm)
-                        secondaryFloatingForm = null;
-                };
-
-                secondaryFloatingForm = oldForm;
-                oldForm.Show();
+                currentChildForm.Close();
+                currentChildForm.Dispose();
             }
 
-            // 4. Nhúng Form mới vào khung chính pnlContent
             currentChildForm = childForm;
             childForm.TopLevel = false;
             childForm.FormBorderStyle = FormBorderStyle.None;
@@ -102,21 +69,6 @@ namespace QuanLyQuanAn_WinForms
             childForm.Show();
         }
 
-        private void CloseSecondaryForm()
-        {
-            if (secondaryFloatingForm != null)
-            {
-                var oldSecondary = secondaryFloatingForm;
-                secondaryFloatingForm = null;
-
-                if (!oldSecondary.IsDisposed)
-                {
-                    oldSecondary.Close();
-                    oldSecondary.Dispose();
-                }
-            }
-        }
-
         private void btnTrangChu_Click(object sender, EventArgs e)
         {
             SetActiveButton((Button)sender);
@@ -127,8 +79,6 @@ namespace QuanLyQuanAn_WinForms
                 currentChildForm.Dispose();
                 currentChildForm = null;
             }
-
-            CloseSecondaryForm();
 
             pnlContent.Controls.Clear();
             pnlContent.Visible = false;
@@ -174,7 +124,6 @@ namespace QuanLyQuanAn_WinForms
         private void btnDangXuat_Click(object sender, EventArgs e)
         {
             SetActiveButton((Button)sender);
-            CloseSecondaryForm();
             CurrentUser.Clear();
             this.Close();
         }
@@ -200,6 +149,11 @@ namespace QuanLyQuanAn_WinForms
                 activeBtn.FlatAppearance.BorderColor = Color.FromArgb(134, 239, 172);
                 activeBtn.FlatAppearance.MouseOverBackColor = Color.FromArgb(220, 252, 231);
             }
+        }
+
+        private void lblNhanVien_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
