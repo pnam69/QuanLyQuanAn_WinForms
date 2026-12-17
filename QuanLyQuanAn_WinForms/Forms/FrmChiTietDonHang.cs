@@ -2,12 +2,10 @@
 using QuanLyQuanAn_WinForms.Data;
 using QuanLyQuanAn_WinForms.Models;
 
-
 namespace QuanLyQuanAn_WinForms.Forms
 {
     public partial class FrmChiTietDonHang : Form
     {
-
         private readonly int maDon;
         private int maChiTiet = 0;
 
@@ -15,13 +13,35 @@ namespace QuanLyQuanAn_WinForms.Forms
         {
             InitializeComponent();
             this.maDon = maDon;
-            lblMaDon.Text = $"Mã đơn: {maDon}";
+            lblMaDon.Text = $"📋 Mã đơn: #{maDon}";
 
-            LoadMonAn();
-            LoadChiTiet();
+            Load += async (_, _) =>
+            {
+                await LoadMonAn();
+                await LoadChiTiet();
+                await KiemTraTrangThaiDon();
+            };
         }
 
-        private async void LoadMonAn()
+        private async Task KiemTraTrangThaiDon()
+        {
+            using var db = DbContextFactory.Create();
+
+            var donHang = await db.DonHangs
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.MaDon == maDon);
+
+            if (donHang != null && donHang.TrangThai == "Đã thanh toán")
+            {
+                btnThem.Enabled = false;
+                btnSua.Enabled = false;
+                btnXoa.Enabled = false;
+                btnThanhToan.Enabled = false;
+                btnThanhToan.Text = "✅ Đã thanh toán";
+            }
+        }
+
+        private async Task LoadMonAn()
         {
             using var db = DbContextFactory.Create();
 
@@ -36,7 +56,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             cboMonAn.ValueMember = "MaMon";
         }
 
-        private async void LoadChiTiet()
+        private async Task LoadChiTiet()
         {
             using var db = DbContextFactory.Create();
 
@@ -48,10 +68,8 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .Select(x => new
                 {
                     x.MaChiTiet,
-                    MaMon = x.MaMon,
-                    TenMon = x.MonAn != null
-                        ? x.MonAn.TenMon
-                        : "",
+                    x.MaMon,
+                    TenMon = x.MonAn != null ? x.MonAn.TenMon : "",
                     x.DonGia,
                     x.SoLuong,
                     x.ThanhTien
@@ -59,11 +77,58 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .ToListAsync();
 
             dgvChiTiet.DataSource = danhSach;
+            DinhDangBangChiTiet();
 
-            CapNhatTongTien();
+            await CapNhatTongTien();
         }
 
-        private async void CapNhatTongTien()
+        private void DinhDangBangChiTiet()
+        {
+            if (dgvChiTiet.Columns.Count == 0)
+                return;
+
+            if (dgvChiTiet.Columns.Contains("MaChiTiet"))
+            {
+                dgvChiTiet.Columns["MaChiTiet"].HeaderText = "Mã CT";
+                dgvChiTiet.Columns["MaChiTiet"].FillWeight = 45;
+            }
+
+            if (dgvChiTiet.Columns.Contains("MaMon"))
+            {
+                dgvChiTiet.Columns["MaMon"].Visible = false;
+            }
+
+            if (dgvChiTiet.Columns.Contains("TenMon"))
+            {
+                dgvChiTiet.Columns["TenMon"].HeaderText = "Tên món ăn";
+                dgvChiTiet.Columns["TenMon"].FillWeight = 140;
+            }
+
+            if (dgvChiTiet.Columns.Contains("DonGia"))
+            {
+                dgvChiTiet.Columns["DonGia"].HeaderText = "Đơn giá";
+                dgvChiTiet.Columns["DonGia"].DefaultCellStyle.Format = "N0";
+                dgvChiTiet.Columns["DonGia"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvChiTiet.Columns["DonGia"].FillWeight = 70;
+            }
+
+            if (dgvChiTiet.Columns.Contains("SoLuong"))
+            {
+                dgvChiTiet.Columns["SoLuong"].HeaderText = "SL";
+                dgvChiTiet.Columns["SoLuong"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvChiTiet.Columns["SoLuong"].FillWeight = 45;
+            }
+
+            if (dgvChiTiet.Columns.Contains("ThanhTien"))
+            {
+                dgvChiTiet.Columns["ThanhTien"].HeaderText = "Thành tiền";
+                dgvChiTiet.Columns["ThanhTien"].DefaultCellStyle.Format = "N0";
+                dgvChiTiet.Columns["ThanhTien"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvChiTiet.Columns["ThanhTien"].FillWeight = 80;
+            }
+        }
+
+        private async Task CapNhatTongTien()
         {
             using var db = DbContextFactory.Create();
 
@@ -71,8 +136,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .Where(x => x.MaDon == maDon)
                 .SumAsync(x => (decimal?)x.ThanhTien) ?? 0;
 
-            lblTongTien.Text =
-                $"Tổng tiền: {tongTien:N0} đ";
+            lblTongTien.Text = $"💰 Tổng tiền: {tongTien:N0} đ";
         }
 
         private async void btnThem_Click(object sender, EventArgs e)
@@ -88,11 +152,8 @@ namespace QuanLyQuanAn_WinForms.Forms
                 return;
             }
 
-            int maMon =
-                Convert.ToInt32(cboMonAn.SelectedValue);
-
-            int soLuong =
-                Convert.ToInt32(numSoLuong.Value);
+            int maMon = Convert.ToInt32(cboMonAn.SelectedValue);
+            int soLuong = Convert.ToInt32(numSoLuong.Value);
 
             using var db = DbContextFactory.Create();
 
@@ -145,8 +206,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             if (chiTiet != null)
             {
                 chiTiet.SoLuong += soLuong;
-                chiTiet.ThanhTien =
-                    chiTiet.SoLuong * chiTiet.DonGia;
+                chiTiet.ThanhTien = chiTiet.SoLuong * chiTiet.DonGia;
             }
             else
             {
@@ -163,11 +223,10 @@ namespace QuanLyQuanAn_WinForms.Forms
             }
 
             await db.SaveChangesAsync();
-
             await CapNhatTongTienVaDonHang(db);
 
             ClearSelection();
-            LoadChiTiet();
+            await LoadChiTiet();
         }
 
         private async void btnSua_Click(object sender, EventArgs e)
@@ -183,8 +242,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 return;
             }
 
-            int soLuong =
-                Convert.ToInt32(numSoLuong.Value);
+            int soLuong = Convert.ToInt32(numSoLuong.Value);
 
             using var db = DbContextFactory.Create();
 
@@ -192,9 +250,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .FirstOrDefaultAsync(x => x.MaDon == maDon);
 
             if (donHang == null)
-            {
                 return;
-            }
 
             if (donHang.TrangThai == "Đã thanh toán")
             {
@@ -213,20 +269,16 @@ namespace QuanLyQuanAn_WinForms.Forms
                     x.MaDon == maDon);
 
             if (chiTiet == null)
-            {
                 return;
-            }
 
             chiTiet.SoLuong = soLuong;
-            chiTiet.ThanhTien =
-                chiTiet.DonGia * soLuong;
+            chiTiet.ThanhTien = chiTiet.DonGia * soLuong;
 
             await db.SaveChangesAsync();
-
             await CapNhatTongTienVaDonHang(db);
 
             ClearSelection();
-            LoadChiTiet();
+            await LoadChiTiet();
         }
 
         private async void btnXoa_Click(object sender, EventArgs e)
@@ -249,9 +301,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Question);
 
             if (result != DialogResult.Yes)
-            {
                 return;
-            }
 
             using var db = DbContextFactory.Create();
 
@@ -259,9 +309,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .FirstOrDefaultAsync(x => x.MaDon == maDon);
 
             if (donHang == null)
-            {
                 return;
-            }
 
             if (donHang.TrangThai == "Đã thanh toán")
             {
@@ -280,30 +328,27 @@ namespace QuanLyQuanAn_WinForms.Forms
                     x.MaDon == maDon);
 
             if (chiTiet == null)
-            {
                 return;
-            }
 
             db.ChiTietDonHangs.Remove(chiTiet);
 
             await db.SaveChangesAsync();
-
             await CapNhatTongTienVaDonHang(db);
 
             ClearSelection();
-            LoadChiTiet();
+            await LoadChiTiet();
         }
 
-        private void btnThanhToan_Click(object sender, EventArgs e)
+        private async void btnThanhToan_Click(object sender, EventArgs e)
         {
             using var frm = new FrmThanhToan(maDon);
             frm.ShowDialog();
 
-            LoadChiTiet();
+            await LoadChiTiet();
+            await KiemTraTrangThaiDon();
         }
 
-        private async Task CapNhatTongTienVaDonHang(
-            AppDbContext db)
+        private async Task CapNhatTongTienVaDonHang(AppDbContext db)
         {
             decimal tongTien = await db.ChiTietDonHangs
                 .Where(x => x.MaDon == maDon)
@@ -334,20 +379,13 @@ namespace QuanLyQuanAn_WinForms.Forms
         private void dgvChiTiet_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
-            {
                 return;
-            }
 
             var row = dgvChiTiet.Rows[e.RowIndex];
 
-            maChiTiet =
-                Convert.ToInt32(row.Cells["MaChiTiet"].Value);
-
-            int maMon =
-                Convert.ToInt32(row.Cells["MaMon"].Value);
-
-            int soLuong =
-                Convert.ToInt32(row.Cells["SoLuong"].Value);
+            maChiTiet = Convert.ToInt32(row.Cells["MaChiTiet"].Value);
+            int maMon = Convert.ToInt32(row.Cells["MaMon"].Value);
+            int soLuong = Convert.ToInt32(row.Cells["SoLuong"].Value);
 
             cboMonAn.SelectedValue = maMon;
             numSoLuong.Value = soLuong;

@@ -7,13 +7,16 @@ namespace QuanLyQuanAn_WinForms.Forms
     public partial class FrmNhanVien : Form
     {
         private int maNV = 0;
+        private bool dangTaiNhanVien = false;
 
         public FrmNhanVien()
         {
             InitializeComponent();
             LoadVaiTro();
             LoadTrangThai();
-            LoadNhanVien();
+
+            Load += async (_, _) => await LoadNhanVien();
+            Activated += async (_, _) => await LoadNhanVien();
 
             dgvNhanVien.CellClick += dgvNhanVien_CellClick;
         }
@@ -38,24 +41,94 @@ namespace QuanLyQuanAn_WinForms.Forms
             cboTrangThai.SelectedIndex = 0;
         }
 
-        private async void LoadNhanVien()
+        private async Task LoadNhanVien()
         {
-            using var db = DbContextFactory.Create();
+            if (dangTaiNhanVien)
+                return;
 
-            var danhSach = await db.NhanViens
-                .AsNoTracking()
-                .OrderBy(x => x.MaNV)
-                .Select(x => new
+            dangTaiNhanVien = true;
+
+            try
+            {
+                using var db = DbContextFactory.Create();
+
+                var danhSach = await db.NhanViens
+                    .AsNoTracking()
+                    .OrderBy(x => x.MaNV)
+                    .Select(x => new
+                    {
+                        x.MaNV,
+                        x.HoTen,
+                        x.TaiKhoan,
+                        x.VaiTro,
+                        x.TrangThai
+                    })
+                    .ToListAsync();
+
+                dgvNhanVien.DataSource = danhSach;
+                DinhDangBangNhanVien();
+            }
+            finally
+            {
+                dangTaiNhanVien = false;
+            }
+        }
+
+        private void DinhDangBangNhanVien()
+        {
+            if (dgvNhanVien.Columns.Count == 0)
+                return;
+
+            if (dgvNhanVien.Columns["MaNV"] != null)
+            {
+                dgvNhanVien.Columns["MaNV"].HeaderText = "Mã NV";
+                dgvNhanVien.Columns["MaNV"].FillWeight = 45;
+            }
+
+            if (dgvNhanVien.Columns["HoTen"] != null)
+            {
+                dgvNhanVien.Columns["HoTen"].HeaderText = "Họ tên nhân viên";
+                dgvNhanVien.Columns["HoTen"].FillWeight = 135;
+            }
+
+            if (dgvNhanVien.Columns["TaiKhoan"] != null)
+            {
+                dgvNhanVien.Columns["TaiKhoan"].HeaderText = "Tài khoản";
+                dgvNhanVien.Columns["TaiKhoan"].FillWeight = 95;
+            }
+
+            if (dgvNhanVien.Columns["VaiTro"] != null)
+            {
+                dgvNhanVien.Columns["VaiTro"].HeaderText = "Vai trò";
+                dgvNhanVien.Columns["VaiTro"].FillWeight = 70;
+            }
+
+            if (dgvNhanVien.Columns["TrangThai"] != null)
+            {
+                dgvNhanVien.Columns["TrangThai"].HeaderText = "Trạng thái";
+                dgvNhanVien.Columns["TrangThai"].FillWeight = 85;
+            }
+
+            foreach (DataGridViewRow row in dgvNhanVien.Rows)
+            {
+                string vaiTro = row.Cells["VaiTro"].Value?.ToString() ?? "";
+                if (vaiTro == "Admin")
                 {
-                    x.MaNV,
-                    x.HoTen,
-                    x.TaiKhoan,
-                    x.VaiTro,
-                    x.TrangThai
-                })
-                .ToListAsync();
+                    row.Cells["VaiTro"].Style.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+                    row.Cells["VaiTro"].Style.ForeColor = Color.FromArgb(30, 41, 59);
+                }
 
-            dgvNhanVien.DataSource = danhSach;
+                string trangThai = row.Cells["TrangThai"].Value?.ToString() ?? "";
+                if (trangThai == "Hoạt động")
+                {
+                    row.Cells["TrangThai"].Style.ForeColor = Color.FromArgb(22, 163, 74);
+                    row.Cells["TrangThai"].Style.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+                }
+                else if (trangThai == "Ngừng hoạt động")
+                {
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(148, 163, 184);
+                }
+            }
         }
 
         private async void btnThem_Click(object sender, EventArgs e)
@@ -112,7 +185,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadNhanVien();
+            await LoadNhanVien();
         }
 
         private async void btnSua_Click(object sender, EventArgs e)
@@ -165,9 +238,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .FirstOrDefaultAsync(x => x.MaNV == maNV);
 
             if (nhanVien == null)
-            {
                 return;
-            }
 
             nhanVien.HoTen = hoTen;
             nhanVien.TaiKhoan = taiKhoan;
@@ -189,7 +260,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadNhanVien();
+            await LoadNhanVien();
         }
 
         private async void btnXoa_Click(object sender, EventArgs e)
@@ -223,9 +294,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Question);
 
             if (result != DialogResult.Yes)
-            {
                 return;
-            }
 
             using var db = DbContextFactory.Create();
 
@@ -247,9 +316,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .FirstOrDefaultAsync(x => x.MaNV == maNV);
 
             if (nhanVien == null)
-            {
                 return;
-            }
 
             db.NhanViens.Remove(nhanVien);
             await db.SaveChangesAsync();
@@ -261,13 +328,13 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadNhanVien();
+            await LoadNhanVien();
         }
 
-        private void btnLamMoi_Click(object sender, EventArgs e)
+        private async void btnLamMoi_Click(object sender, EventArgs e)
         {
             ClearForm();
-            LoadNhanVien();
+            await LoadNhanVien();
         }
 
         private void ClearForm()
@@ -284,28 +351,18 @@ namespace QuanLyQuanAn_WinForms.Forms
             dgvNhanVien.ClearSelection();
         }
 
-        private async void dgvNhanVien_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvNhanVien_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
-            {
                 return;
-            }
 
             var row = dgvNhanVien.Rows[e.RowIndex];
 
             maNV = Convert.ToInt32(row.Cells["MaNV"].Value);
-
-            txtHoTen.Text =
-                row.Cells["HoTen"].Value?.ToString() ?? "";
-
-            txtTaiKhoan.Text =
-                row.Cells["TaiKhoan"].Value?.ToString() ?? "";
-
-            cboVaiTro.Text =
-                row.Cells["VaiTro"].Value?.ToString() ?? "";
-
-            cboTrangThai.Text =
-                row.Cells["TrangThai"].Value?.ToString() ?? "";
+            txtHoTen.Text = row.Cells["HoTen"].Value?.ToString() ?? "";
+            txtTaiKhoan.Text = row.Cells["TaiKhoan"].Value?.ToString() ?? "";
+            cboVaiTro.Text = row.Cells["VaiTro"].Value?.ToString() ?? "";
+            cboTrangThai.Text = row.Cells["TrangThai"].Value?.ToString() ?? "";
 
             txtMatKhau.Clear();
         }

@@ -7,12 +7,14 @@ namespace QuanLyQuanAn_WinForms.Forms
     public partial class FrmDanhMuc : Form
     {
         private int maDM = 0;
+
         public FrmDanhMuc()
         {
             InitializeComponent();
             LoadTrangThai();
-            LoadDanhMuc();
 
+            Load += async (_, _) => await LoadDanhMuc();
+            Activated += async (_, _) => await LoadDanhMuc();
         }
 
         private void LoadTrangThai()
@@ -25,7 +27,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             cboTrangThai.SelectedIndex = 0;
         }
 
-        private async void LoadDanhMuc()
+        private async Task LoadDanhMuc()
         {
             using var db = DbContextFactory.Create();
 
@@ -35,10 +37,44 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .ToListAsync();
 
             dgvDanhMuc.DataSource = danhSach;
+            DinhDangBangDanhMuc();
+        }
+
+        private void DinhDangBangDanhMuc()
+        {
+            if (dgvDanhMuc.Columns.Count == 0)
+                return;
 
             if (dgvDanhMuc.Columns["MonAns"] != null)
             {
                 dgvDanhMuc.Columns["MonAns"].Visible = false;
+            }
+
+            if (dgvDanhMuc.Columns["MaDM"] != null)
+            {
+                dgvDanhMuc.Columns["MaDM"].HeaderText = "Mã danh mục";
+                dgvDanhMuc.Columns["MaDM"].FillWeight = 50;
+            }
+
+            if (dgvDanhMuc.Columns["TenDM"] != null)
+            {
+                dgvDanhMuc.Columns["TenDM"].HeaderText = "Tên danh mục";
+                dgvDanhMuc.Columns["TenDM"].FillWeight = 160;
+            }
+
+            if (dgvDanhMuc.Columns["TrangThai"] != null)
+            {
+                dgvDanhMuc.Columns["TrangThai"].HeaderText = "Trạng thái";
+                dgvDanhMuc.Columns["TrangThai"].FillWeight = 80;
+            }
+
+            foreach (DataGridViewRow row in dgvDanhMuc.Rows)
+            {
+                string trangThai = row.Cells["TrangThai"].Value?.ToString() ?? "";
+                if (trangThai == "Ngừng hoạt động")
+                {
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(148, 163, 184);
+                }
             }
         }
 
@@ -76,7 +112,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadDanhMuc();
+            await LoadDanhMuc();
         }
 
         private async void btnSua_Click(object sender, EventArgs e)
@@ -134,7 +170,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadDanhMuc();
+            await LoadDanhMuc();
         }
 
         private async void btnXoa_Click(object sender, EventArgs e)
@@ -195,13 +231,13 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadDanhMuc();
+            await LoadDanhMuc();
         }
 
-        private void btnLamMoi_Click(object sender, EventArgs e)
+        private async void btnLamMoi_Click(object sender, EventArgs e)
         {
             ClearForm();
-            LoadDanhMuc();
+            await LoadDanhMuc();
         }
 
         private void ClearForm()

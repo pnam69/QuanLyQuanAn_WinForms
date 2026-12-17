@@ -13,11 +13,22 @@ namespace QuanLyQuanAn_WinForms.Forms
             InitializeComponent();
 
             LoadTrangThai();
-            LoadBan();
-            LoadNhanVien();
-            LoadDonHang();
+
+            Load += async (_, _) =>
+            {
+                await LoadBan();
+                await LoadNhanVien();
+                await LoadDonHang();
+            };
+
+            Activated += async (_, _) =>
+            {
+                await LoadBan();
+                await LoadDonHang();
+            };
 
             dgvDonHang.CellClick += dgvDonHang_CellClick;
+            dgvDonHang.CellDoubleClick += dgvDonHang_CellDoubleClick;
         }
 
         private void LoadTrangThai()
@@ -30,11 +41,10 @@ namespace QuanLyQuanAn_WinForms.Forms
 
             cboTrangThai.SelectedIndex = 0;
 
-            cboTrangThai.SelectedIndexChanged +=
-                cboTrangThai_SelectedIndexChanged;
+            cboTrangThai.SelectedIndexChanged += cboTrangThai_SelectedIndexChanged;
         }
 
-        private async void LoadBan()
+        private async Task LoadBan()
         {
             using var db = DbContextFactory.Create();
 
@@ -48,7 +58,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             cboBan.ValueMember = "MaBan";
         }
 
-        private async void LoadNhanVien()
+        private async Task LoadNhanVien()
         {
             using var db = DbContextFactory.Create();
 
@@ -63,7 +73,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             cboNhanVien.ValueMember = "MaNV";
         }
 
-        private async void LoadDonHang()
+        private async Task LoadDonHang()
         {
             using var db = DbContextFactory.Create();
 
@@ -76,9 +86,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             if (cboTrangThai.SelectedIndex > 0)
             {
                 string trangThai = cboTrangThai.Text;
-
-                query = query.Where(x =>
-                    x.TrangThai == trangThai);
+                query = query.Where(x => x.TrangThai == trangThai);
             }
 
             var danhSach = await query
@@ -86,12 +94,8 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .Select(x => new
                 {
                     x.MaDon,
-                    SoBan = x.Ban != null
-                        ? x.Ban.SoBan
-                        : "",
-                    NhanVien = x.NhanVien != null
-                        ? x.NhanVien.HoTen
-                        : "",
+                    SoBan = x.Ban != null ? x.Ban.SoBan : "",
+                    NhanVien = x.NhanVien != null ? x.NhanVien.HoTen : "",
                     x.NgayLap,
                     x.TongTien,
                     x.TrangThai
@@ -99,34 +103,86 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .ToListAsync();
 
             dgvDonHang.DataSource = danhSach;
+            DinhDangBangDonHang();
+        }
+
+        private void DinhDangBangDonHang()
+        {
+            if (dgvDonHang.Columns.Count == 0)
+                return;
+
+            if (dgvDonHang.Columns["MaDon"] != null)
+            {
+                dgvDonHang.Columns["MaDon"].HeaderText = "Mã đơn";
+                dgvDonHang.Columns["MaDon"].FillWeight = 45;
+            }
+
+            if (dgvDonHang.Columns["SoBan"] != null)
+            {
+                dgvDonHang.Columns["SoBan"].HeaderText = "Bàn";
+                dgvDonHang.Columns["SoBan"].FillWeight = 60;
+            }
+
+            if (dgvDonHang.Columns["NhanVien"] != null)
+            {
+                dgvDonHang.Columns["NhanVien"].HeaderText = "Nhân viên";
+                dgvDonHang.Columns["NhanVien"].FillWeight = 110;
+            }
+
+            if (dgvDonHang.Columns["NgayLap"] != null)
+            {
+                dgvDonHang.Columns["NgayLap"].HeaderText = "Ngày lập";
+                dgvDonHang.Columns["NgayLap"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                dgvDonHang.Columns["NgayLap"].FillWeight = 95;
+            }
+
+            if (dgvDonHang.Columns["TongTien"] != null)
+            {
+                dgvDonHang.Columns["TongTien"].HeaderText = "Tổng tiền";
+                dgvDonHang.Columns["TongTien"].DefaultCellStyle.Format = "N0";
+                dgvDonHang.Columns["TongTien"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvDonHang.Columns["TongTien"].FillWeight = 80;
+            }
+
+            if (dgvDonHang.Columns["TrangThai"] != null)
+            {
+                dgvDonHang.Columns["TrangThai"].HeaderText = "Trạng thái";
+                dgvDonHang.Columns["TrangThai"].FillWeight = 85;
+            }
+
+            foreach (DataGridViewRow row in dgvDonHang.Rows)
+            {
+                string trangThai = row.Cells["TrangThai"].Value?.ToString() ?? "";
+                if (trangThai == "Đang phục vụ")
+                {
+                    row.Cells["TrangThai"].Style.ForeColor = Color.FromArgb(22, 163, 74);
+                    row.Cells["TrangThai"].Style.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+                }
+                else if (trangThai == "Đã thanh toán")
+                {
+                    row.Cells["TrangThai"].Style.ForeColor = Color.FromArgb(100, 116, 139);
+                }
+            }
         }
 
         private void dgvDonHang_CellClick(
-            object sender,
+            object? sender,
             DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
-            {
                 return;
-            }
 
             var row = dgvDonHang.Rows[e.RowIndex];
 
-            maDon = Convert.ToInt32(
-                row.Cells["MaDon"].Value);
-
-            string soBan =
-    row.Cells["SoBan"].Value?.ToString() ?? "";
-
-            string nhanVien =
-                row.Cells["NhanVien"].Value?.ToString() ?? "";
+            maDon = Convert.ToInt32(row.Cells["MaDon"].Value);
+            string soBan = row.Cells["SoBan"].Value?.ToString() ?? "";
+            string nhanVien = row.Cells["NhanVien"].Value?.ToString() ?? "";
 
             if (cboBan.Items.Count > 0)
             {
                 for (int i = 0; i < cboBan.Items.Count; i++)
                 {
                     var ban = (Ban)cboBan.Items[i];
-
                     if (ban.SoBan == soBan)
                     {
                         cboBan.SelectedIndex = i;
@@ -140,7 +196,6 @@ namespace QuanLyQuanAn_WinForms.Forms
                 for (int i = 0; i < cboNhanVien.Items.Count; i++)
                 {
                     var itemNhanVien = (NhanVien)cboNhanVien.Items[i];
-
                     if (itemNhanVien.HoTen == nhanVien)
                     {
                         cboNhanVien.SelectedIndex = i;
@@ -148,6 +203,22 @@ namespace QuanLyQuanAn_WinForms.Forms
                     }
                 }
             }
+        }
+
+        private async void dgvDonHang_CellDoubleClick(
+            object? sender,
+            DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            maDon = Convert.ToInt32(dgvDonHang.Rows[e.RowIndex].Cells["MaDon"].Value);
+
+            using var frm = new FrmChiTietDonHang(maDon);
+            frm.ShowDialog();
+
+            await LoadDonHang();
+            await LoadBan();
         }
 
         private async void btnThem_Click(object sender, EventArgs e)
@@ -164,11 +235,8 @@ namespace QuanLyQuanAn_WinForms.Forms
                 return;
             }
 
-            int maBan =
-                Convert.ToInt32(cboBan.SelectedValue);
-
-            int maNV =
-                Convert.ToInt32(cboNhanVien.SelectedValue);
+            int maBan = Convert.ToInt32(cboBan.SelectedValue);
+            int maNV = Convert.ToInt32(cboNhanVien.SelectedValue);
 
             using var db = DbContextFactory.Create();
 
@@ -207,7 +275,6 @@ namespace QuanLyQuanAn_WinForms.Forms
             };
 
             db.DonHangs.Add(donHang);
-
             ban.TrangThai = "Đang phục vụ";
 
             await db.SaveChangesAsync();
@@ -220,8 +287,8 @@ namespace QuanLyQuanAn_WinForms.Forms
 
             maDon = donHang.MaDon;
 
-            LoadDonHang();
-            LoadBan();
+            await LoadDonHang();
+            await LoadBan();
         }
 
         private async void btnSua_Click(object sender, EventArgs e)
@@ -243,9 +310,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .FirstOrDefaultAsync(x => x.MaDon == maDon);
 
             if (donHang == null)
-            {
                 return;
-            }
 
             if (donHang.TrangThai == "Đã thanh toán")
             {
@@ -264,11 +329,8 @@ namespace QuanLyQuanAn_WinForms.Forms
                 return;
             }
 
-            int maBan =
-                Convert.ToInt32(cboBan.SelectedValue);
-
-            int maNV =
-                Convert.ToInt32(cboNhanVien.SelectedValue);
+            int maBan = Convert.ToInt32(cboBan.SelectedValue);
+            int maNV = Convert.ToInt32(cboNhanVien.SelectedValue);
 
             if (donHang.MaBan != maBan)
             {
@@ -276,9 +338,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                     .FirstOrDefaultAsync(x => x.MaBan == maBan);
 
                 if (banMoi == null)
-                {
                     return;
-                }
 
                 if (banMoi.TrangThai == "Đang phục vụ")
                 {
@@ -292,8 +352,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 }
 
                 var banCu = await db.Bans
-                    .FirstOrDefaultAsync(x =>
-                        x.MaBan == donHang.MaBan);
+                    .FirstOrDefaultAsync(x => x.MaBan == donHang.MaBan);
 
                 if (banCu != null)
                 {
@@ -301,7 +360,6 @@ namespace QuanLyQuanAn_WinForms.Forms
                 }
 
                 banMoi.TrangThai = "Đang phục vụ";
-
                 donHang.MaBan = maBan;
             }
 
@@ -315,8 +373,8 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
 
-            LoadDonHang();
-            LoadBan();
+            await LoadDonHang();
+            await LoadBan();
         }
 
         private async void btnXoa_Click(object sender, EventArgs e)
@@ -339,9 +397,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Question);
 
             if (result != DialogResult.Yes)
-            {
                 return;
-            }
 
             using var db = DbContextFactory.Create();
 
@@ -350,9 +406,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .FirstOrDefaultAsync(x => x.MaDon == maDon);
 
             if (donHang == null)
-            {
                 return;
-            }
 
             if (donHang.TrangThai == "Đã thanh toán")
             {
@@ -366,8 +420,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             }
 
             var ban = await db.Bans
-                .FirstOrDefaultAsync(x =>
-                    x.MaBan == donHang.MaBan);
+                .FirstOrDefaultAsync(x => x.MaBan == donHang.MaBan);
 
             if (ban != null)
             {
@@ -385,11 +438,11 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadDonHang();
-            LoadBan();
+            await LoadDonHang();
+            await LoadBan();
         }
 
-        private void btnChiTiet_Click(object sender, EventArgs e)
+        private async void btnChiTiet_Click(object sender, EventArgs e)
         {
             if (maDon == 0)
             {
@@ -402,34 +455,32 @@ namespace QuanLyQuanAn_WinForms.Forms
                 return;
             }
 
-            using var frm =
-                new FrmChiTietDonHang(maDon);
-
+            using var frm = new FrmChiTietDonHang(maDon);
             frm.ShowDialog();
 
-            LoadDonHang();
+            await LoadDonHang();
+            await LoadBan();
         }
 
-        private void cboTrangThai_SelectedIndexChanged(
-            object sender,
+        private async void cboTrangThai_SelectedIndexChanged(
+            object? sender,
             EventArgs e)
         {
-            LoadDonHang();
+            await LoadDonHang();
         }
 
-        private void btnLamMoi_Click(object sender, EventArgs e)
+        private async void btnLamMoi_Click(object sender, EventArgs e)
         {
             ClearForm();
 
-            LoadBan();
-            LoadNhanVien();
-            LoadDonHang();
+            await LoadBan();
+            await LoadNhanVien();
+            await LoadDonHang();
         }
 
         private void ClearForm()
         {
             maDon = 0;
-
             dgvDonHang.ClearSelection();
         }
     }

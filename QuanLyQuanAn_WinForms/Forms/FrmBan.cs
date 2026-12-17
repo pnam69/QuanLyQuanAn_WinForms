@@ -6,9 +6,12 @@ namespace QuanLyQuanAn_WinForms.Forms
 {
     public partial class FrmBan : Form
     {
-        private readonly Color MauTrong = Color.LightGreen;
-        private readonly Color MauDangPhucVu = Color.LightCoral;
-        private readonly Color MauDaDat = Color.LightBlue;
+        // Bảng màu trạng thái bàn tối giản, dịu mắt đồng bộ hệ thống
+        private readonly Color MauTrong = Color.FromArgb(220, 252, 231);       // Xanh lá nhạt
+        private readonly Color MauDangPhucVu = Color.FromArgb(254, 226, 226);  // Đỏ hồng nhạt
+        private readonly Color MauDaDat = Color.FromArgb(224, 242, 254);       // Xanh dương nhạt
+        private readonly Color MauDangChon = Color.FromArgb(254, 249, 195);    // Vàng kem nhạt
+
         private const int KichThuocBanRong = 170;
         private const int KichThuocBanCao = 120;
 
@@ -29,8 +32,17 @@ namespace QuanLyQuanAn_WinForms.Forms
         {
             InitializeComponent();
 
-            // Không gọi async trực tiếp trong constructor
-            Shown += async (_, _) => await LoadTang();
+            // Tải dữ liệu khi form khởi chạy
+            Load += async (_, _) => await LoadTang();
+
+            // Tự động cập nhật lại trạng thái bàn khi người dùng quay lại cửa sổ nổi (nếu không đang kéo thả bàn)
+            Activated += async (_, _) =>
+            {
+                if (!chkChinhSua.Checked && !dangKeo && cboTang.SelectedItem != null)
+                {
+                    await LoadBan();
+                }
+            };
         }
 
         private async Task LoadTang()
@@ -142,15 +154,16 @@ namespace QuanLyQuanAn_WinForms.Forms
             {
                 Text = $"BÀN {ban.SoBan}",
                 Dock = DockStyle.Top,
-                Height = 35,
+                Height = 36,
 
                 TextAlign = ContentAlignment.MiddleCenter,
 
                 Font = new Font(
-                    "Segoe UI",
-                    12,
+                    "Segoe UI Semibold",
+                    11.5F,
                     FontStyle.Bold),
 
+                ForeColor = Color.FromArgb(15, 23, 42),
                 BackColor = Color.Transparent
             };
 
@@ -158,10 +171,12 @@ namespace QuanLyQuanAn_WinForms.Forms
             {
                 Text = $"🪑 {ban.SoGhe} ghế",
                 Dock = DockStyle.Top,
-                Height = 25,
+                Height = 26,
 
                 TextAlign = ContentAlignment.MiddleCenter,
 
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Regular),
+                ForeColor = Color.FromArgb(51, 65, 85),
                 BackColor = Color.Transparent
             };
 
@@ -172,6 +187,8 @@ namespace QuanLyQuanAn_WinForms.Forms
 
                 TextAlign = ContentAlignment.MiddleCenter,
 
+                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(30, 41, 59),
                 BackColor = Color.Transparent
             };
 
@@ -207,6 +224,7 @@ namespace QuanLyQuanAn_WinForms.Forms
 
             return pnl;
         }
+
         private async void Ban_DoubleClick(
             object? sender,
             EventArgs e)
@@ -256,11 +274,12 @@ namespace QuanLyQuanAn_WinForms.Forms
                     MessageBoxIcon.Information);
             }
         }
+
         private void DoiMauBan(Panel pnl, Ban ban)
         {
             if (banDangChon == pnl)
             {
-                pnl.BackColor = Color.Gold;
+                pnl.BackColor = MauDangChon;
                 return;
             }
 
@@ -274,7 +293,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 "Trống" => MauTrong,
                 "Đang phục vụ" => MauDangPhucVu,
                 "Đã đặt" => MauDaDat,
-                _ => Color.LightGray
+                _ => Color.FromArgb(241, 245, 249)
             };
         }
 
@@ -291,7 +310,6 @@ namespace QuanLyQuanAn_WinForms.Forms
                 if (control is not Panel panel)
                     continue;
 
-                // Bỏ qua chính bàn đang kéo
                 if (panel == banDangKiemTra)
                     continue;
 
@@ -312,7 +330,6 @@ namespace QuanLyQuanAn_WinForms.Forms
 
         private void ChonBan(Panel pnl, Ban ban)
         {
-            // Bỏ chọn bàn cũ
             if (banDangChon != null &&
                 banDangChon.Tag is Ban oldBan)
             {
@@ -324,14 +341,13 @@ namespace QuanLyQuanAn_WinForms.Forms
                     oldBan);
             }
 
-            // Chọn bàn mới
             banDangChon = pnl;
             banDangChonData = ban;
 
             pnl.BorderStyle =
                 BorderStyle.Fixed3D;
 
-            pnl.BackColor = Color.Gold;
+            pnl.BackColor = MauDangChon;
         }
 
         private void Ban_MouseClick(object? sender, MouseEventArgs e)
@@ -379,7 +395,6 @@ namespace QuanLyQuanAn_WinForms.Forms
                 }
             }
 
-            // Không còn chỗ trống
             return new Point(-1, -1);
         }
 
@@ -434,12 +449,10 @@ namespace QuanLyQuanAn_WinForms.Forms
             banDangKeo = panel;
             dangKeo = true;
 
-            // Lưu vị trí cũ
             viTriBanTruocKhiKeo = new Point(
                 panel.Left,
                 panel.Top);
 
-            // Vị trí chuột bên trong panel
             Point mouseOnPanel =
                 pnlBan.PointToClient(
                     Control.MousePosition);
@@ -474,11 +487,9 @@ namespace QuanLyQuanAn_WinForms.Forms
                 mouseOnPanel.Y -
                 viTriKeo.Y;
 
-            // Snap vào grid
             x = SnapToGrid(x);
             y = SnapToGrid(y);
 
-            // Không cho bàn ra ngoài panel
             int maxX =
                 pnlBan.ClientSize.Width -
                 banDangKeo.Width;
@@ -510,11 +521,9 @@ namespace QuanLyQuanAn_WinForms.Forms
 
             Panel panel = banDangKeo;
 
-            // Snap lần cuối
             int x = SnapToGrid(panel.Left);
             int y = SnapToGrid(panel.Top);
 
-            // Đảm bảo không vượt khỏi panel
             int maxX =
                 pnlBan.ClientSize.Width -
                 panel.Width;
@@ -529,7 +538,6 @@ namespace QuanLyQuanAn_WinForms.Forms
             panel.Left = x;
             panel.Top = y;
 
-            // Kiểm tra chồng bàn
             if (BanBiTrungViTri(panel))
             {
                 panel.Left = viTriBanTruocKhiKeo.X;
@@ -579,11 +587,13 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         }
+
         private int SnapToGrid(int value)
         {
             return (int)Math.Round(
                 (double)value / KichThuocLuoi) * KichThuocLuoi;
         }
+
         private async void btnThemBan_Click(object? sender, EventArgs e)
         {
             if (cboTang.SelectedItem is not Tang tang)
@@ -594,7 +604,6 @@ namespace QuanLyQuanAn_WinForms.Forms
             if (frm.ShowDialog() != DialogResult.OK)
                 return;
 
-            // Tìm vị trí trống trước khi LoadBan()
             Point viTriMoi = TimViTriBanMoi();
 
             if (viTriMoi.X < 0 || viTriMoi.Y < 0)
@@ -610,7 +619,6 @@ namespace QuanLyQuanAn_WinForms.Forms
 
             using var db = DbContextFactory.Create();
 
-            // Lấy bàn vừa được tạo
             var banMoi = await db.Bans
                 .Where(x => x.MaTang == tang.MaTang)
                 .OrderByDescending(x => x.MaBan)
@@ -691,8 +699,6 @@ namespace QuanLyQuanAn_WinForms.Forms
             }
         }
 
-
-
         private void CapNhatThongKe(
             List<Ban> danhSachBan)
         {
@@ -724,7 +730,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             await LoadTang();
         }
 
-        private async void btnSuaTang_Click(object? sender, EventArgs e)
+        private async void btnSuaTang_Click(object sender, EventArgs e)
         {
             if (cboTang.SelectedItem is not Tang tang)
             {
@@ -745,7 +751,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             await LoadTang();
         }
 
-        private async void btnXoaTang_Click(object? sender, EventArgs e)
+        private async void btnXoaTang_Click(object sender, EventArgs e)
         {
             if (cboTang.SelectedItem is not Tang tang)
             {

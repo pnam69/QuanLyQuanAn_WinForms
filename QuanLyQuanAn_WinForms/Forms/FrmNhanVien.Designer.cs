@@ -35,6 +35,10 @@ namespace QuanLyQuanAn_WinForms.Forms
             DataGridViewCellStyle defaultCellStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle alternatingRowStyle = new DataGridViewCellStyle();
 
+            lblTieuDe = new Label();
+            pnlTitleBorder = new Panel();
+            pnlControls = new Panel();
+            pnlControlsBorder = new Panel();
             lblTrangThai = new Label();
             dgvNhanVien = new DataGridView();
             btnLamMoi = new Button();
@@ -51,264 +55,362 @@ namespace QuanLyQuanAn_WinForms.Forms
             txtTaiKhoan = new TextBox();
             label3 = new Label();
             ((System.ComponentModel.ISupportInitialize)dgvNhanVien).BeginInit();
+            pnlControls.SuspendLayout();
             SuspendLayout();
+
+            // 
+            // Bảng màu tối giản đồng bộ hệ thống
+            // 
+            Color bgWhite = Color.White;
+            Color bgCanvas = Color.FromArgb(248, 250, 252);      // Slate 50
+            Color borderSubtle = Color.FromArgb(226, 232, 240);  // Slate 200
+            Color btnBorder = Color.FromArgb(203, 213, 225);     // Slate 300
+            Color textPrimary = Color.FromArgb(15, 23, 42);      // Slate 900
+            Color textSecondary = Color.FromArgb(51, 65, 85);    // Slate 700
+            Color hoverGreen = Color.FromArgb(220, 252, 231);    // Xanh lá nhạt khi hover
+            Color downGreen = Color.FromArgb(187, 247, 208);     // Xanh lá khi nhấn
+            Color dangerText = Color.FromArgb(185, 28, 28);      // Đỏ trầm cho nút Xóa
+            Color dangerHover = Color.FromArgb(254, 226, 226);
+            Font btnFont = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+
+            // 
+            // lblTieuDe (Header tối giản nền trắng)
+            // 
+            lblTieuDe.BackColor = bgWhite;
+            lblTieuDe.Dock = DockStyle.Top;
+            lblTieuDe.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTieuDe.ForeColor = textPrimary;
+            lblTieuDe.Location = new Point(0, 0);
+            lblTieuDe.Name = "lblTieuDe";
+            lblTieuDe.Padding = new Padding(22, 0, 0, 0);
+            lblTieuDe.Size = new Size(840, 48);
+            lblTieuDe.TabIndex = 24;
+            lblTieuDe.Text = "QUẢN LÝ NHÂN VIÊN";
+            lblTieuDe.TextAlign = ContentAlignment.MiddleLeft;
+
+            // 
+            // pnlTitleBorder
+            // 
+            pnlTitleBorder.BackColor = borderSubtle;
+            pnlTitleBorder.Dock = DockStyle.Top;
+            pnlTitleBorder.Location = new Point(0, 48);
+            pnlTitleBorder.Name = "pnlTitleBorder";
+            pnlTitleBorder.Size = new Size(840, 1);
+            pnlTitleBorder.TabIndex = 25;
+
+            // 
+            // pnlControls (Khung nhập liệu & thao tác phía trên)
+            // 
+            pnlControls.BackColor = bgWhite;
+            pnlControls.Controls.Add(pnlControlsBorder);
+            pnlControls.Controls.Add(txtTaiKhoan);
+            pnlControls.Controls.Add(label3);
+            pnlControls.Controls.Add(txtMatKhau);
+            pnlControls.Controls.Add(label2);
+            pnlControls.Controls.Add(label1);
+            pnlControls.Controls.Add(cboVaiTro);
+            pnlControls.Controls.Add(lblTrangThai);
+            pnlControls.Controls.Add(btnLamMoi);
+            pnlControls.Controls.Add(btnXoa);
+            pnlControls.Controls.Add(btnSua);
+            pnlControls.Controls.Add(btnThem);
+            pnlControls.Controls.Add(cboTrangThai);
+            pnlControls.Controls.Add(txtHoTen);
+            pnlControls.Controls.Add(lblTenDM);
+            pnlControls.Dock = DockStyle.Top;
+            pnlControls.Location = new Point(0, 49);
+            pnlControls.Name = "pnlControls";
+            pnlControls.Size = new Size(840, 198);
+            pnlControls.TabIndex = 26;
+
+            // 
+            // pnlControlsBorder
+            // 
+            pnlControlsBorder.BackColor = borderSubtle;
+            pnlControlsBorder.Dock = DockStyle.Bottom;
+            pnlControlsBorder.Location = new Point(0, 197);
+            pnlControlsBorder.Name = "pnlControlsBorder";
+            pnlControlsBorder.Size = new Size(840, 1);
+            pnlControlsBorder.TabIndex = 27;
+
             // 
             // lblTenDM (Nhãn Họ tên - Cột 1, Hàng 1)
             // 
             lblTenDM.AutoSize = true;
-            lblTenDM.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTenDM.ForeColor = Color.FromArgb(51, 65, 85);
-            lblTenDM.Location = new Point(24, 28);
+            lblTenDM.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTenDM.ForeColor = textSecondary;
+            lblTenDM.Location = new Point(24, 18);
             lblTenDM.Name = "lblTenDM";
-            lblTenDM.Size = new Size(66, 23);
+            lblTenDM.Size = new Size(65, 23);
             lblTenDM.TabIndex = 9;
             lblTenDM.Text = "Họ tên:";
+
             // 
             // txtHoTen
             // 
-            txtHoTen.BackColor = Color.White;
+            txtHoTen.BackColor = bgCanvas;
             txtHoTen.BorderStyle = BorderStyle.FixedSingle;
-            txtHoTen.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtHoTen.ForeColor = Color.FromArgb(15, 23, 42);
-            txtHoTen.Location = new Point(125, 25);
+            txtHoTen.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtHoTen.ForeColor = textPrimary;
+            txtHoTen.Location = new Point(118, 15);
             txtHoTen.Name = "txtHoTen";
-            txtHoTen.Size = new Size(260, 30);
+            txtHoTen.Size = new Size(275, 30);
             txtHoTen.TabIndex = 10;
+
             // 
             // label3 (Nhãn Tài khoản - Cột 1, Hàng 2)
             // 
             label3.AutoSize = true;
-            label3.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label3.ForeColor = Color.FromArgb(51, 65, 85);
-            label3.Location = new Point(24, 76);
+            label3.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label3.ForeColor = textSecondary;
+            label3.Location = new Point(24, 62);
             label3.Name = "label3";
-            label3.Size = new Size(86, 23);
+            label3.Size = new Size(84, 23);
             label3.TabIndex = 22;
             label3.Text = "Tài khoản:";
+
             // 
             // txtTaiKhoan
             // 
-            txtTaiKhoan.BackColor = Color.White;
+            txtTaiKhoan.BackColor = bgCanvas;
             txtTaiKhoan.BorderStyle = BorderStyle.FixedSingle;
-            txtTaiKhoan.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtTaiKhoan.ForeColor = Color.FromArgb(15, 23, 42);
-            txtTaiKhoan.Location = new Point(125, 73);
+            txtTaiKhoan.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtTaiKhoan.ForeColor = textPrimary;
+            txtTaiKhoan.Location = new Point(118, 59);
             txtTaiKhoan.Name = "txtTaiKhoan";
-            txtTaiKhoan.Size = new Size(260, 30);
+            txtTaiKhoan.Size = new Size(275, 30);
             txtTaiKhoan.TabIndex = 23;
+
             // 
             // label2 (Nhãn Mật khẩu - Cột 1, Hàng 3)
             // 
             label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label2.ForeColor = Color.FromArgb(51, 65, 85);
-            label2.Location = new Point(24, 124);
+            label2.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label2.ForeColor = textSecondary;
+            label2.Location = new Point(24, 106);
             label2.Name = "label2";
-            label2.Size = new Size(85, 23);
+            label2.Size = new Size(83, 23);
             label2.TabIndex = 20;
             label2.Text = "Mật khẩu:";
+
             // 
             // txtMatKhau
             // 
-            txtMatKhau.BackColor = Color.White;
+            txtMatKhau.BackColor = bgCanvas;
             txtMatKhau.BorderStyle = BorderStyle.FixedSingle;
-            txtMatKhau.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtMatKhau.ForeColor = Color.FromArgb(15, 23, 42);
-            txtMatKhau.Location = new Point(125, 121);
+            txtMatKhau.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtMatKhau.ForeColor = textPrimary;
+            txtMatKhau.Location = new Point(118, 103);
             txtMatKhau.Name = "txtMatKhau";
-            txtMatKhau.Size = new Size(260, 30);
+            txtMatKhau.Size = new Size(275, 30);
             txtMatKhau.TabIndex = 21;
+
             // 
             // label1 (Nhãn Vai trò - Cột 2, Hàng 1)
             // 
             label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.ForeColor = Color.FromArgb(51, 65, 85);
-            label1.Location = new Point(430, 28);
+            label1.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label1.ForeColor = textSecondary;
+            label1.Location = new Point(435, 18);
             label1.Name = "label1";
-            label1.Size = new Size(61, 23);
+            label1.Size = new Size(60, 23);
             label1.TabIndex = 19;
             label1.Text = "Vai trò:";
+
             // 
             // cboVaiTro
             // 
-            cboVaiTro.BackColor = Color.White;
+            cboVaiTro.BackColor = bgCanvas;
             cboVaiTro.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboVaiTro.FlatStyle = FlatStyle.Standard;
-            cboVaiTro.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            cboVaiTro.ForeColor = Color.FromArgb(15, 23, 42);
+            cboVaiTro.FlatStyle = FlatStyle.Flat;
+            cboVaiTro.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            cboVaiTro.ForeColor = textPrimary;
             cboVaiTro.FormattingEnabled = true;
-            cboVaiTro.Location = new Point(530, 24);
+            cboVaiTro.Location = new Point(532, 14);
             cboVaiTro.Name = "cboVaiTro";
-            cboVaiTro.Size = new Size(260, 31);
+            cboVaiTro.Size = new Size(284, 31);
             cboVaiTro.TabIndex = 18;
+
             // 
             // lblTrangThai (Nhãn Trạng thái - Cột 2, Hàng 2)
             // 
             lblTrangThai.AutoSize = true;
-            lblTrangThai.Font = new Font("Segoe UI Semibold", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTrangThai.ForeColor = Color.FromArgb(51, 65, 85);
-            lblTrangThai.Location = new Point(430, 76);
+            lblTrangThai.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTrangThai.ForeColor = textSecondary;
+            lblTrangThai.Location = new Point(435, 62);
             lblTrangThai.Name = "lblTrangThai";
-            lblTrangThai.Size = new Size(92, 23);
+            lblTrangThai.Size = new Size(89, 23);
             lblTrangThai.TabIndex = 17;
             lblTrangThai.Text = "Trạng thái:";
+
             // 
             // cboTrangThai
             // 
-            cboTrangThai.BackColor = Color.White;
+            cboTrangThai.BackColor = bgCanvas;
             cboTrangThai.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboTrangThai.FlatStyle = FlatStyle.Standard;
-            cboTrangThai.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            cboTrangThai.ForeColor = Color.FromArgb(15, 23, 42);
+            cboTrangThai.FlatStyle = FlatStyle.Flat;
+            cboTrangThai.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            cboTrangThai.ForeColor = textPrimary;
             cboTrangThai.FormattingEnabled = true;
-            cboTrangThai.Location = new Point(530, 72);
+            cboTrangThai.Location = new Point(532, 58);
             cboTrangThai.Name = "cboTrangThai";
-            cboTrangThai.Size = new Size(260, 31);
+            cboTrangThai.Size = new Size(284, 31);
             cboTrangThai.TabIndex = 11;
+
             // 
-            // btnThem
+            // btnThem (Nền trắng viền mảnh, hover xanh lá)
             // 
-            btnThem.BackColor = Color.FromArgb(16, 185, 129);
+            btnThem.BackColor = bgWhite;
             btnThem.Cursor = Cursors.Hand;
-            btnThem.FlatAppearance.BorderSize = 0;
+            btnThem.FlatAppearance.BorderColor = btnBorder;
+            btnThem.FlatAppearance.BorderSize = 1;
+            btnThem.FlatAppearance.MouseDownBackColor = downGreen;
+            btnThem.FlatAppearance.MouseOverBackColor = hoverGreen;
             btnThem.FlatStyle = FlatStyle.Flat;
-            btnThem.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnThem.ForeColor = Color.White;
-            btnThem.Location = new Point(24, 172);
+            btnThem.Font = btnFont;
+            btnThem.ForeColor = textSecondary;
+            btnThem.Location = new Point(24, 148);
             btnThem.Name = "btnThem";
-            btnThem.Size = new Size(130, 38);
+            btnThem.Size = new Size(130, 36);
             btnThem.TabIndex = 12;
             btnThem.Text = "➕ Thêm";
             btnThem.UseVisualStyleBackColor = false;
             btnThem.Click += btnThem_Click;
+
             // 
-            // btnSua
+            // btnSua (Nền trắng viền mảnh, hover xanh lá)
             // 
-            btnSua.BackColor = Color.FromArgb(245, 158, 11);
+            btnSua.BackColor = bgWhite;
             btnSua.Cursor = Cursors.Hand;
-            btnSua.FlatAppearance.BorderSize = 0;
+            btnSua.FlatAppearance.BorderColor = btnBorder;
+            btnSua.FlatAppearance.BorderSize = 1;
+            btnSua.FlatAppearance.MouseDownBackColor = downGreen;
+            btnSua.FlatAppearance.MouseOverBackColor = hoverGreen;
             btnSua.FlatStyle = FlatStyle.Flat;
-            btnSua.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnSua.ForeColor = Color.White;
-            btnSua.Location = new Point(168, 172);
+            btnSua.Font = btnFont;
+            btnSua.ForeColor = textSecondary;
+            btnSua.Location = new Point(166, 148);
             btnSua.Name = "btnSua";
-            btnSua.Size = new Size(130, 38);
+            btnSua.Size = new Size(130, 36);
             btnSua.TabIndex = 13;
             btnSua.Text = "✏️ Sửa";
             btnSua.UseVisualStyleBackColor = false;
             btnSua.Click += btnSua_Click;
+
             // 
-            // btnXoa
+            // btnXoa (Đỏ trầm tối giản)
             // 
-            btnXoa.BackColor = Color.FromArgb(239, 68, 68);
+            btnXoa.BackColor = bgWhite;
             btnXoa.Cursor = Cursors.Hand;
-            btnXoa.FlatAppearance.BorderSize = 0;
+            btnXoa.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
+            btnXoa.FlatAppearance.BorderSize = 1;
+            btnXoa.FlatAppearance.MouseOverBackColor = dangerHover;
             btnXoa.FlatStyle = FlatStyle.Flat;
-            btnXoa.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnXoa.ForeColor = Color.White;
-            btnXoa.Location = new Point(312, 172);
+            btnXoa.Font = btnFont;
+            btnXoa.ForeColor = dangerText;
+            btnXoa.Location = new Point(308, 148);
             btnXoa.Name = "btnXoa";
-            btnXoa.Size = new Size(130, 38);
+            btnXoa.Size = new Size(130, 36);
             btnXoa.TabIndex = 14;
             btnXoa.Text = "🗑️ Xóa";
             btnXoa.UseVisualStyleBackColor = false;
             btnXoa.Click += btnXoa_Click;
+
             // 
-            // btnLamMoi
+            // btnLamMoi (Neo sang góc phải)
             // 
-            btnLamMoi.BackColor = Color.FromArgb(100, 116, 139);
+            btnLamMoi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnLamMoi.BackColor = bgWhite;
             btnLamMoi.Cursor = Cursors.Hand;
-            btnLamMoi.FlatAppearance.BorderSize = 0;
+            btnLamMoi.FlatAppearance.BorderColor = btnBorder;
+            btnLamMoi.FlatAppearance.BorderSize = 1;
+            btnLamMoi.FlatAppearance.MouseDownBackColor = downGreen;
+            btnLamMoi.FlatAppearance.MouseOverBackColor = hoverGreen;
             btnLamMoi.FlatStyle = FlatStyle.Flat;
-            btnLamMoi.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnLamMoi.ForeColor = Color.White;
-            btnLamMoi.Location = new Point(456, 172);
+            btnLamMoi.Font = btnFont;
+            btnLamMoi.ForeColor = textSecondary;
+            btnLamMoi.Location = new Point(686, 148);
             btnLamMoi.Name = "btnLamMoi";
-            btnLamMoi.Size = new Size(130, 38);
+            btnLamMoi.Size = new Size(130, 36);
             btnLamMoi.TabIndex = 15;
             btnLamMoi.Text = "🔄 Làm mới";
             btnLamMoi.UseVisualStyleBackColor = false;
             btnLamMoi.Click += btnLamMoi_Click;
+
             // 
-            // dgvNhanVien
+            // dgvNhanVien (Bảng danh sách nhân viên tối giản)
             // 
             dgvNhanVien.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvNhanVien.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvNhanVien.BackgroundColor = Color.White;
+            dgvNhanVien.BackgroundColor = bgWhite;
             dgvNhanVien.BorderStyle = BorderStyle.FixedSingle;
             dgvNhanVien.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dgvNhanVien.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dgvNhanVien.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
 
             columnHeaderStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            columnHeaderStyle.BackColor = Color.FromArgb(30, 41, 59);
-            columnHeaderStyle.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            columnHeaderStyle.ForeColor = Color.White;
-            columnHeaderStyle.Padding = new Padding(6);
-            columnHeaderStyle.SelectionBackColor = Color.FromArgb(30, 41, 59);
-            columnHeaderStyle.SelectionForeColor = Color.White;
+            columnHeaderStyle.BackColor = bgCanvas; // Header xám sáng tinh tế
+            columnHeaderStyle.Font = new Font("Segoe UI Semibold", 9.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            columnHeaderStyle.ForeColor = textSecondary;
+            columnHeaderStyle.Padding = new Padding(8, 6, 8, 6);
+            columnHeaderStyle.SelectionBackColor = bgCanvas;
+            columnHeaderStyle.SelectionForeColor = textSecondary;
             dgvNhanVien.ColumnHeadersDefaultCellStyle = columnHeaderStyle;
-            dgvNhanVien.ColumnHeadersHeight = 42;
+            dgvNhanVien.ColumnHeadersHeight = 40;
             dgvNhanVien.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
             defaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            defaultCellStyle.BackColor = Color.White;
+            defaultCellStyle.BackColor = bgWhite;
             defaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            defaultCellStyle.ForeColor = Color.FromArgb(30, 41, 59);
-            defaultCellStyle.Padding = new Padding(6, 2, 6, 2);
-            defaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
-            defaultCellStyle.SelectionForeColor = Color.FromArgb(30, 58, 138);
+            defaultCellStyle.ForeColor = textPrimary;
+            defaultCellStyle.Padding = new Padding(8, 4, 8, 4);
+            defaultCellStyle.SelectionBackColor = hoverGreen; // Chọn dòng xanh lá nhạt
+            defaultCellStyle.SelectionForeColor = textPrimary;
             dgvNhanVien.DefaultCellStyle = defaultCellStyle;
 
-            alternatingRowStyle.BackColor = Color.FromArgb(248, 250, 252);
+            alternatingRowStyle.BackColor = Color.FromArgb(250, 251, 252);
             dgvNhanVien.AlternatingRowsDefaultCellStyle = alternatingRowStyle;
 
             dgvNhanVien.EnableHeadersVisualStyles = false;
-            dgvNhanVien.GridColor = Color.FromArgb(226, 232, 240);
-            dgvNhanVien.Location = new Point(24, 228);
+            dgvNhanVien.GridColor = borderSubtle;
+            dgvNhanVien.Location = new Point(24, 264);
             dgvNhanVien.MultiSelect = false;
             dgvNhanVien.Name = "dgvNhanVien";
             dgvNhanVien.ReadOnly = true;
             dgvNhanVien.RowHeadersVisible = false;
             dgvNhanVien.RowHeadersWidth = 51;
-            dgvNhanVien.RowTemplate.Height = 36;
+            dgvNhanVien.RowTemplate.Height = 38;
             dgvNhanVien.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvNhanVien.Size = new Size(791, 310);
+            dgvNhanVien.Size = new Size(792, 272);
             dgvNhanVien.TabIndex = 16;
             dgvNhanVien.CellClick += dgvNhanVien_CellClick;
+
             // 
             // FrmNhanVien
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(241, 245, 249);
+            BackColor = bgCanvas;
             ClientSize = new Size(840, 560);
-            Controls.Add(txtTaiKhoan);
-            Controls.Add(label3);
-            Controls.Add(txtMatKhau);
-            Controls.Add(label2);
-            Controls.Add(label1);
-            Controls.Add(cboVaiTro);
-            Controls.Add(lblTrangThai);
             Controls.Add(dgvNhanVien);
-            Controls.Add(btnLamMoi);
-            Controls.Add(btnXoa);
-            Controls.Add(btnSua);
-            Controls.Add(btnThem);
-            Controls.Add(cboTrangThai);
-            Controls.Add(txtHoTen);
-            Controls.Add(lblTenDM);
+            Controls.Add(pnlControls);
+            Controls.Add(pnlTitleBorder);
+            Controls.Add(lblTieuDe);
             MinimumSize = new Size(810, 500);
             Name = "FrmNhanVien";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Quản lý nhân viên";
             ((System.ComponentModel.ISupportInitialize)dgvNhanVien).EndInit();
+            pnlControls.ResumeLayout(false);
+            pnlControls.PerformLayout();
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
+        private Label lblTieuDe;
+        private Panel pnlTitleBorder;
+        private Panel pnlControls;
+        private Panel pnlControlsBorder;
         private Label lblTrangThai;
         private DataGridView dgvNhanVien;
         private Button btnLamMoi;

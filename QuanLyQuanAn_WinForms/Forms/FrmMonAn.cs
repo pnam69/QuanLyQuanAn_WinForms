@@ -7,13 +7,24 @@ namespace QuanLyQuanAn_WinForms.Forms
     public partial class FrmMonAn : Form
     {
         private int maMon = 0;
+
         public FrmMonAn()
         {
             InitializeComponent();
 
             LoadTrangThai();
-            LoadDanhMuc();
-            LoadMonAn();
+
+            Load += async (_, _) =>
+            {
+                await LoadDanhMuc();
+                await LoadMonAn();
+            };
+
+            Activated += async (_, _) =>
+            {
+                await LoadDanhMuc();
+                await LoadMonAn();
+            };
 
             dgvMonAn.CellClick += dgvMonAn_CellClick;
         }
@@ -28,7 +39,7 @@ namespace QuanLyQuanAn_WinForms.Forms
             cboTrangThai.SelectedIndex = 0;
         }
 
-        private async void LoadDanhMuc()
+        private async Task LoadDanhMuc()
         {
             using var db = DbContextFactory.Create();
 
@@ -38,12 +49,19 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .OrderBy(x => x.TenDM)
                 .ToListAsync();
 
+            var selectedValue = cboDanhMuc.SelectedValue;
+
             cboDanhMuc.DataSource = danhMucList;
             cboDanhMuc.DisplayMember = "TenDM";
             cboDanhMuc.ValueMember = "MaDM";
+
+            if (selectedValue != null && danhMucList.Any(x => x.MaDM == Convert.ToInt32(selectedValue)))
+            {
+                cboDanhMuc.SelectedValue = selectedValue;
+            }
         }
 
-        private async void LoadMonAn()
+        private async Task LoadMonAn()
         {
             using var db = DbContextFactory.Create();
 
@@ -56,14 +74,71 @@ namespace QuanLyQuanAn_WinForms.Forms
                     x.MaMon,
                     x.TenMon,
                     x.DonGia,
-                    TenDanhMuc = x.DanhMuc != null
-                        ? x.DanhMuc.TenDM
-                        : "",
+                    x.MaDM,
+                    TenDanhMuc = x.DanhMuc != null ? x.DanhMuc.TenDM : "",
                     x.TrangThai
                 })
                 .ToListAsync();
 
             dgvMonAn.DataSource = danhSach;
+            DinhDangBangMonAn();
+        }
+
+        private void DinhDangBangMonAn()
+        {
+            if (dgvMonAn.Columns.Count == 0)
+                return;
+
+            if (dgvMonAn.Columns["MaDM"] != null)
+            {
+                dgvMonAn.Columns["MaDM"].Visible = false;
+            }
+
+            if (dgvMonAn.Columns["MaMon"] != null)
+            {
+                dgvMonAn.Columns["MaMon"].HeaderText = "Mã món";
+                dgvMonAn.Columns["MaMon"].FillWeight = 45;
+            }
+
+            if (dgvMonAn.Columns["TenMon"] != null)
+            {
+                dgvMonAn.Columns["TenMon"].HeaderText = "Tên món ăn";
+                dgvMonAn.Columns["TenMon"].FillWeight = 140;
+            }
+
+            if (dgvMonAn.Columns["DonGia"] != null)
+            {
+                dgvMonAn.Columns["DonGia"].HeaderText = "Đơn giá";
+                dgvMonAn.Columns["DonGia"].DefaultCellStyle.Format = "N0";
+                dgvMonAn.Columns["DonGia"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvMonAn.Columns["DonGia"].FillWeight = 75;
+            }
+
+            if (dgvMonAn.Columns["TenDanhMuc"] != null)
+            {
+                dgvMonAn.Columns["TenDanhMuc"].HeaderText = "Danh mục";
+                dgvMonAn.Columns["TenDanhMuc"].FillWeight = 95;
+            }
+
+            if (dgvMonAn.Columns["TrangThai"] != null)
+            {
+                dgvMonAn.Columns["TrangThai"].HeaderText = "Trạng thái";
+                dgvMonAn.Columns["TrangThai"].FillWeight = 75;
+            }
+
+            foreach (DataGridViewRow row in dgvMonAn.Rows)
+            {
+                string trangThai = row.Cells["TrangThai"].Value?.ToString() ?? "";
+                if (trangThai == "Đang bán")
+                {
+                    row.Cells["TrangThai"].Style.ForeColor = Color.FromArgb(22, 163, 74);
+                    row.Cells["TrangThai"].Style.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+                }
+                else if (trangThai == "Ngừng bán")
+                {
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(148, 163, 184);
+                }
+            }
         }
 
         private async void btnThem_Click(object sender, EventArgs e)
@@ -114,7 +189,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadMonAn();
+            await LoadMonAn();
         }
 
         private async void btnSua_Click(object sender, EventArgs e)
@@ -186,7 +261,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadMonAn();
+            await LoadMonAn();
         }
 
         private async void btnXoa_Click(object sender, EventArgs e)
@@ -209,9 +284,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Question);
 
             if (result != DialogResult.Yes)
-            {
                 return;
-            }
 
             using var db = DbContextFactory.Create();
 
@@ -233,9 +306,7 @@ namespace QuanLyQuanAn_WinForms.Forms
                 .FirstOrDefaultAsync(x => x.MaMon == maMon);
 
             if (monAn == null)
-            {
                 return;
-            }
 
             db.MonAns.Remove(monAn);
             await db.SaveChangesAsync();
@@ -247,14 +318,14 @@ namespace QuanLyQuanAn_WinForms.Forms
                 MessageBoxIcon.Information);
 
             ClearForm();
-            LoadMonAn();
+            await LoadMonAn();
         }
 
-        private void btnLamMoi_Click(object sender, EventArgs e)
+        private async void btnLamMoi_Click(object sender, EventArgs e)
         {
             ClearForm();
-            LoadDanhMuc();
-            LoadMonAn();
+            await LoadDanhMuc();
+            await LoadMonAn();
         }
 
         private void ClearForm()
@@ -277,38 +348,26 @@ namespace QuanLyQuanAn_WinForms.Forms
             dgvMonAn.ClearSelection();
         }
 
-        private void dgvMonAn_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvMonAn_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
-            {
                 return;
-            }
 
             var row = dgvMonAn.Rows[e.RowIndex];
 
             maMon = Convert.ToInt32(row.Cells["MaMon"].Value);
-
-            txtTenMon.Text =
-                row.Cells["TenMon"].Value?.ToString() ?? "";
+            txtTenMon.Text = row.Cells["TenMon"].Value?.ToString() ?? "";
 
             if (row.Cells["DonGia"].Value != null)
             {
-                numDonGia.Value =
-                    Convert.ToDecimal(row.Cells["DonGia"].Value);
+                numDonGia.Value = Convert.ToDecimal(row.Cells["DonGia"].Value);
             }
 
-            cboTrangThai.Text =
-                row.Cells["TrangThai"].Value?.ToString() ?? "";
+            cboTrangThai.Text = row.Cells["TrangThai"].Value?.ToString() ?? "";
 
-            using var db = DbContextFactory.Create();
-
-            var monAn = db.MonAns
-                .AsNoTracking()
-                .FirstOrDefault(x => x.MaMon == maMon);
-
-            if (monAn != null)
+            if (row.Cells["MaDM"].Value != null)
             {
-                cboDanhMuc.SelectedValue = monAn.MaDM;
+                cboDanhMuc.SelectedValue = Convert.ToInt32(row.Cells["MaDM"].Value);
             }
         }
     }

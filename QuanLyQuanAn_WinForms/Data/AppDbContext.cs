@@ -5,9 +5,22 @@ namespace QuanLyQuanAn_WinForms.Data
 {
     public class AppDbContext : DbContext
     {
+        public AppDbContext()
+        {
+        }
+
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                optionsBuilder.UseSqlServer(DbConfig.ConnectionString);
+            }
+        }
+
         public DbSet<MonAn> MonAns { get; set; }
         public DbSet<DanhMuc> DanhMucs { get; set; }
         public DbSet<Ban> Bans { get; set; }
@@ -16,6 +29,7 @@ namespace QuanLyQuanAn_WinForms.Data
         public DbSet<ChiTietDonHang> ChiTietDonHangs { get; set; }
         public DbSet<ThanhToan> ThanhToans { get; set; }
         public DbSet<Tang> Tangs { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<NhanVien>()
